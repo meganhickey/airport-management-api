@@ -1,8 +1,5 @@
 package com.airportmanagement.rest.aircraft;
 
-import com.airportmanagement.rest.airport.Airport;
-import com.airportmanagement.rest.airport.AirportRepository;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,9 +17,6 @@ public class AircraftServiceTest {
 
     @Mock
     private AircraftRepository aircraftRepository;
-
-    @Mock
-    private AirportRepository airportRepository;
 
     @InjectMocks
     private AircraftService aircraftService;
@@ -68,19 +62,9 @@ public class AircraftServiceTest {
 
     @Test
     public void testSaveAircraft() {
-        Airport airport = Mockito.mock(Airport.class);
-        Mockito.when(airport.getId()).thenReturn(2L);
-
-        Airport existingAirport = new Airport();
-        existingAirport.setName("St. John's International");
-
         Aircraft aircraft = new Aircraft();
         aircraft.setType("Boeing 737");
         aircraft.setAirlineName("Air Canada");
-        aircraft.setAirports(List.of(airport));
-
-        Mockito.when(airportRepository.findById(2L))
-                .thenReturn(Optional.of(existingAirport));
 
         Mockito.when(aircraftRepository.save(aircraft))
                 .thenReturn(aircraft);
@@ -88,11 +72,6 @@ public class AircraftServiceTest {
         Aircraft result = aircraftService.saveAircraft(aircraft);
 
         Assertions.assertEquals("Boeing 737", result.getType());
-
-        Assertions.assertSame(
-                existingAirport,
-                result.getAirports().get(0)
-        );
 
         Mockito.verify(aircraftRepository, Mockito.times(1))
                 .save(aircraft);

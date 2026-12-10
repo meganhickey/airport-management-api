@@ -1,11 +1,6 @@
 package com.airportmanagement.rest.aircraft;
 
-import com.airportmanagement.rest.airport.Airport;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 public class Aircraft {
@@ -18,17 +13,12 @@ public class Aircraft {
     private String airlineName;
     private int numberOfPassengers;
 
-    @ManyToMany
-    @JsonIgnoreProperties("aircraft")
-    private List<Airport> airports = new ArrayList<Airport>();
-
     public Aircraft() {}
 
-    public Aircraft(String type, String airlineName, int numberOfPassengers, List<Airport> airports) {
+    public Aircraft(String type, String airlineName, int numberOfPassengers) {
         this.type = type;
         this.airlineName = airlineName;
         this.numberOfPassengers = numberOfPassengers;
-        this.airports = airports;
     }
 
     public Long getId() {
@@ -57,13 +47,5 @@ public class Aircraft {
 
     public void setNumberOfPassengers(int numberOfPassengers) {
         this.numberOfPassengers = numberOfPassengers;
-    }
-
-    public List<Airport> getAirports() {
-        return airports;
-    }
-
-    public void setAirports(List<Airport> airports) {
-        this.airports = airports;
     }
 }

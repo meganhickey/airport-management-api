@@ -1,26 +1,18 @@
 package com.airportmanagement.rest.aircraft;
 
-import com.airportmanagement.rest.airport.Airport;
-import com.airportmanagement.rest.airport.AirportRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
 public class AircraftService {
 
     private final AircraftRepository aircraftRepository;
-    private final AirportRepository airportRepository;
 
-    public AircraftService(AircraftRepository aircraftRepository,
-                           AirportRepository airportRepository) {
+    public AircraftService(AircraftRepository aircraftRepository) {
         this.aircraftRepository = aircraftRepository;
-        this.airportRepository = airportRepository;
     }
 
     public Page<Aircraft> getAircraftPaged(Pageable pageable) {
@@ -38,8 +30,6 @@ public class AircraftService {
     }
 
     public Aircraft saveAircraft(Aircraft aircraft) {
-        validateAndSetAircraftInfo(aircraft);
-
         return aircraftRepository.save(aircraft);
     }
 
@@ -49,25 +39,8 @@ public class AircraftService {
         aircraft.setType(updatedAircraft.getType());
         aircraft.setAirlineName(updatedAircraft.getAirlineName());
         aircraft.setNumberOfPassengers(updatedAircraft.getNumberOfPassengers());
-        aircraft.setAirports(updatedAircraft.getAirports());
-
-        validateAndSetAircraftInfo(aircraft);
 
         return aircraftRepository.save(aircraft);
-    }
-
-    private void validateAndSetAircraftInfo(Aircraft aircraft) {
-        List<Airport> airportList = new ArrayList<>();
-
-        for (Airport airport : aircraft.getAirports()) {
-            Airport existingAirport = airportRepository.findById(airport.getId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Airport not found."));
-
-            airportList.add(existingAirport);
-        }
-
-        aircraft.setAirports(airportList);
     }
 
     public void deleteAircraft(Long id) {
