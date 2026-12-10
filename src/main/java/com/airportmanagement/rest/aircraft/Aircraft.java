@@ -1,5 +1,6 @@
 package com.airportmanagement.rest.aircraft;
 
+import com.airportmanagement.rest.airline.Airline;
 import jakarta.persistence.*;
 
 @Entity
@@ -10,14 +11,16 @@ public class Aircraft {
     private Long id;
 
     private String type;
-    private String airlineName;
+
+    @ManyToOne
+    private Airline airline;
     private int numberOfPassengers;
 
     public Aircraft() {}
 
-    public Aircraft(String type, String airlineName, int numberOfPassengers) {
+    public Aircraft(String type, Airline airline, int numberOfPassengers) {
         this.type = type;
-        this.airlineName = airlineName;
+        this.airline = airline;
         this.numberOfPassengers = numberOfPassengers;
     }
 
@@ -33,12 +36,12 @@ public class Aircraft {
         this.type = type;
     }
 
-    public String getAirlineName() {
-        return airlineName;
+    public Airline getAirline() {
+        return airline;
     }
 
-    public void setAirlineName(String airlineName) {
-        this.airlineName = airlineName;
+    public void setAirline(Airline airline) {
+        this.airline = airline;
     }
 
     public int getNumberOfPassengers() {
