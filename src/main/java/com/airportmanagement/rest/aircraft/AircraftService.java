@@ -2,8 +2,6 @@ package com.airportmanagement.rest.aircraft;
 
 import com.airportmanagement.rest.airport.Airport;
 import com.airportmanagement.rest.airport.AirportRepository;
-import com.airportmanagement.rest.passenger.Passenger;
-import com.airportmanagement.rest.passenger.PassengerRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -17,12 +15,11 @@ import java.util.List;
 public class AircraftService {
 
     private final AircraftRepository aircraftRepository;
-    private final PassengerRepository passengerRepository;
     private final AirportRepository airportRepository;
 
-    public AircraftService(AircraftRepository aircraftRepository, PassengerRepository passengerRepository, AirportRepository airportRepository) {
+    public AircraftService(AircraftRepository aircraftRepository,
+                           AirportRepository airportRepository) {
         this.aircraftRepository = aircraftRepository;
-        this.passengerRepository = passengerRepository;
         this.airportRepository = airportRepository;
     }
 
@@ -52,7 +49,6 @@ public class AircraftService {
         aircraft.setType(updatedAircraft.getType());
         aircraft.setAirlineName(updatedAircraft.getAirlineName());
         aircraft.setNumberOfPassengers(updatedAircraft.getNumberOfPassengers());
-        aircraft.setPassengers(updatedAircraft.getPassengers());
         aircraft.setAirports(updatedAircraft.getAirports());
 
         validateAndSetAircraftInfo(aircraft);
@@ -72,18 +68,6 @@ public class AircraftService {
         }
 
         aircraft.setAirports(airportList);
-
-        List<Passenger> passengerList = new ArrayList<>();
-
-        for (Passenger passenger : aircraft.getPassengers()) {
-            Passenger existingPassenger = passengerRepository.findById(passenger.getId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Passenger not found."));
-
-            passengerList.add(existingPassenger);
-        }
-
-        aircraft.setPassengers(passengerList);
     }
 
     public void deleteAircraft(Long id) {

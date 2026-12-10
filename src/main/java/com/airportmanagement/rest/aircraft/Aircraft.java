@@ -1,7 +1,6 @@
 package com.airportmanagement.rest.aircraft;
 
 import com.airportmanagement.rest.airport.Airport;
-import com.airportmanagement.rest.passenger.Passenger;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
@@ -21,19 +20,14 @@ public class Aircraft {
 
     @ManyToMany
     @JsonIgnoreProperties("aircraft")
-    private List<Passenger> passengers = new ArrayList<Passenger>();
-
-    @ManyToMany
-    @JsonIgnoreProperties("aircraft")
     private List<Airport> airports = new ArrayList<Airport>();
 
     public Aircraft() {}
 
-    public Aircraft(String type, String airlineName, int numberOfPassengers, List<Passenger> passengers, List<Airport> airports) {
+    public Aircraft(String type, String airlineName, int numberOfPassengers, List<Airport> airports) {
         this.type = type;
         this.airlineName = airlineName;
         this.numberOfPassengers = numberOfPassengers;
-        this.passengers = passengers;
         this.airports = airports;
     }
 
@@ -63,14 +57,6 @@ public class Aircraft {
 
     public void setNumberOfPassengers(int numberOfPassengers) {
         this.numberOfPassengers = numberOfPassengers;
-    }
-
-    public List<Passenger> getPassengers() {
-        return passengers;
-    }
-
-    public void setPassengers(List<Passenger> passengers) {
-        this.passengers = passengers;
     }
 
     public List<Airport> getAirports() {
