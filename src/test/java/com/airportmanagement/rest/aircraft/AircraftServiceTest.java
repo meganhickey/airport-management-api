@@ -1,11 +1,7 @@
-
 package com.airportmanagement.rest.aircraft;
 
-import com.airportmanagement.rest.airport.Airport;
-import com.airportmanagement.rest.airport.AirportRepository;
-import com.airportmanagement.rest.passenger.Passenger;
-import com.airportmanagement.rest.passenger.PassengerRepository;
-
+import com.airportmanagement.rest.airline.Airline;
+import com.airportmanagement.rest.airline.AirlineRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -25,10 +22,7 @@ public class AircraftServiceTest {
     private AircraftRepository aircraftRepository;
 
     @Mock
-    private PassengerRepository passengerRepository;
-
-    @Mock
-    private AirportRepository airportRepository;
+    private AirlineRepository airlineRepository;
 
     @InjectMocks
     private AircraftService aircraftService;
@@ -74,48 +68,77 @@ public class AircraftServiceTest {
 
     @Test
     public void testSaveAircraft() {
-        Airport airport = Mockito.mock(Airport.class);
-        Mockito.when(airport.getId()).thenReturn(2L);
+        // Arrange
+        Airline airline = Mockito.mock(Airline.class);
+        Mockito.when(airline.getId()).thenReturn(1L);
 
-        Passenger passenger = Mockito.mock(Passenger.class);
-        Mockito.when(passenger.getId()).thenReturn(1L);
-
-        Airport existingAirport = new Airport();
-        existingAirport.setName("St. John's International");
-
-        Passenger existingPassenger = new Passenger();
-        existingPassenger.setFirstName("John");
+        Airline existingAirline = new Airline("Air Canada", "AC");
 
         Aircraft aircraft = new Aircraft();
         aircraft.setType("Boeing 737");
-        aircraft.setAirlineName("Air Canada");
-        aircraft.setAirports(List.of(airport));
-        aircraft.setPassengers(List.of(passenger));
+        aircraft.setAirline(airline);
 
-        Mockito.when(airportRepository.findById(2L))
-                .thenReturn(Optional.of(existingAirport));
-
-        Mockito.when(passengerRepository.findById(1L))
-                .thenReturn(Optional.of(existingPassenger));
+        Mockito.when(airlineRepository.findById(1L))
+                .thenReturn(Optional.of(existingAirline));
 
         Mockito.when(aircraftRepository.save(aircraft))
                 .thenReturn(aircraft);
 
+        // Act
         Aircraft result = aircraftService.saveAircraft(aircraft);
 
+        // Assert
         Assertions.assertEquals("Boeing 737", result.getType());
+        Assertions.assertSame(existingAirline, result.getAirline());
 
-        Assertions.assertSame(
-                existingAirport,
-                result.getAirports().get(0)
+        Mockito.verify(airlineRepository).findById(1L);
+        Mockito.verify(aircraftRepository).save(aircraft);
+    }
+
+    @Test
+    void testSaveAircraftAirlineNotFound() {
+        // Arrange
+        Airline airline = Mockito.mock(Airline.class);
+        Mockito.when(airline.getId()).thenReturn(99L);
+
+        Aircraft aircraft = new Aircraft();
+        aircraft.setType("Boeing 737");
+        aircraft.setAirline(airline);
+
+        Mockito.when(airlineRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        ResponseStatusException exception = Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> aircraftService.saveAircraft(aircraft)
         );
 
-        Assertions.assertSame(
-                existingPassenger,
-                result.getPassengers().get(0)
+        Assertions.assertEquals(HttpStatus.NOT_FOUND,
+                exception.getStatusCode());
+
+        Mockito.verify(aircraftRepository, Mockito.never())
+                .save(Mockito.any(Aircraft.class));
+    }
+
+    @Test
+    void testSaveAircraftWithoutAirline() {
+        // Arrange
+        Aircraft aircraft = new Aircraft();
+        aircraft.setType("Boeing 737");
+
+        // Act & Assert
+        ResponseStatusException exception = Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> aircraftService.saveAircraft(aircraft)
         );
 
-        Mockito.verify(aircraftRepository, Mockito.times(1))
-                .save(aircraft);
+        Assertions.assertEquals(HttpStatus.BAD_REQUEST,
+                exception.getStatusCode());
+
+        Mockito.verifyNoInteractions(airlineRepository);
+
+        Mockito.verify(aircraftRepository, Mockito.never())
+                .save(Mockito.any(Aircraft.class));
     }
 }

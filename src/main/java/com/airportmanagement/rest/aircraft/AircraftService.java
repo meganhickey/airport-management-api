@@ -1,29 +1,23 @@
 package com.airportmanagement.rest.aircraft;
 
-import com.airportmanagement.rest.airport.Airport;
-import com.airportmanagement.rest.airport.AirportRepository;
-import com.airportmanagement.rest.passenger.Passenger;
-import com.airportmanagement.rest.passenger.PassengerRepository;
+import com.airportmanagement.rest.airline.Airline;
+import com.airportmanagement.rest.airline.AirlineRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
 public class AircraftService {
 
     private final AircraftRepository aircraftRepository;
-    private final PassengerRepository passengerRepository;
-    private final AirportRepository airportRepository;
 
-    public AircraftService(AircraftRepository aircraftRepository, PassengerRepository passengerRepository, AirportRepository airportRepository) {
+    private final AirlineRepository airlineRepository;
+
+    public AircraftService(AircraftRepository aircraftRepository, AirlineRepository airlineRepository) {
         this.aircraftRepository = aircraftRepository;
-        this.passengerRepository = passengerRepository;
-        this.airportRepository = airportRepository;
+        this.airlineRepository = airlineRepository;
     }
 
     public Page<Aircraft> getAircraftPaged(Pageable pageable) {
@@ -41,8 +35,7 @@ public class AircraftService {
     }
 
     public Aircraft saveAircraft(Aircraft aircraft) {
-        validateAndSetAircraftInfo(aircraft);
-
+        validateAndSetAirline(aircraft);
         return aircraftRepository.save(aircraft);
     }
 
@@ -50,44 +43,29 @@ public class AircraftService {
         Aircraft aircraft = getAircraftById(id);
 
         aircraft.setType(updatedAircraft.getType());
-        aircraft.setAirlineName(updatedAircraft.getAirlineName());
+        aircraft.setAirline(updatedAircraft.getAirline());
         aircraft.setNumberOfPassengers(updatedAircraft.getNumberOfPassengers());
-        aircraft.setPassengers(updatedAircraft.getPassengers());
-        aircraft.setAirports(updatedAircraft.getAirports());
 
-        validateAndSetAircraftInfo(aircraft);
-
-        return aircraftRepository.save(aircraft);
-    }
-
-    private void validateAndSetAircraftInfo(Aircraft aircraft) {
-        List<Airport> airportList = new ArrayList<>();
-
-        for (Airport airport : aircraft.getAirports()) {
-            Airport existingAirport = airportRepository.findById(airport.getId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Airport not found."));
-
-            airportList.add(existingAirport);
-        }
-
-        aircraft.setAirports(airportList);
-
-        List<Passenger> passengerList = new ArrayList<>();
-
-        for (Passenger passenger : aircraft.getPassengers()) {
-            Passenger existingPassenger = passengerRepository.findById(passenger.getId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Passenger not found."));
-
-            passengerList.add(existingPassenger);
-        }
-
-        aircraft.setPassengers(passengerList);
+        return saveAircraft(aircraft);
     }
 
     public void deleteAircraft(Long id) {
         Aircraft aircraft = getAircraftById(id);
         aircraftRepository.delete(aircraft);
+    }
+
+    private void validateAndSetAirline(Aircraft aircraft) {
+        if (aircraft.getAirline() == null ||
+                aircraft.getAirline().getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Airline is required.");
+        }
+
+        Airline airline = airlineRepository
+                .findById(aircraft.getAirline().getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Airline not found."));
+
+        aircraft.setAirline(airline);
     }
 }
